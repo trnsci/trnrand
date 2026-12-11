@@ -18,7 +18,7 @@ what's trnrand-specific.
 | Mode | Trigger | When to use |
 |------|---------|-------------|
 | **PyTorch fallback** | `HAS_NKI = False` (e.g. macOS), or an `_nki_*` exception caught by the wrapper | Laptops, CI's `ubuntu-latest` main `test` job — the default for anyone who doesn't have `nki>=0.3.0` installed. |
-| **NKI hardware, native** | `HAS_NKI = True` + TorchNeuron `torch_neuronx` (has `nki_op`) + a `neuron` device. Kernel runs as a `trnrand::` custom op on `device="neuron"` | Trn2/Trn3 on Neuron SDK 2.33+. Set `NKI_ENABLE_TRACE_CACHE=0` with an editable install. |
+| **NKI hardware, native** | `HAS_NKI = True` + TorchNeuron `torch_neuronx` (has `nki_op`) + a `neuron` device. Kernel runs as a `trnrand::` custom op on `device="neuron"` | Trn2/Trn3 on Neuron SDK 2.34+. Set `NKI_ENABLE_TRACE_CACHE=0` with an editable install. |
 | **NKI hardware, XLA** | `HAS_NKI = True` + `torch_xla` installed (and the native path unavailable). Kernel runs through `torch_xla` → NEFF compile → Trainium dispatch | Trn1; real perf numbers, final validation (`AWS_PROFILE=aws ./scripts/run_neuron_tests.sh trn1`). |
 | **NKI simulator** | `TRNRAND_USE_SIMULATOR=1` + `HAS_NKI = True`. Kernel runs through `nki.simulate(kernel)(numpy_args)` on CPU | Fast correctness iteration during kernel design — seconds per cycle vs minutes on hardware. |
 

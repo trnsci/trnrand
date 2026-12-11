@@ -9,14 +9,14 @@ pip install trnrand
 ## With Neuron hardware support
 
 ```bash
-# Trn2/Trn3 with TorchNeuron (native PyTorch, Neuron SDK 2.33+)
+# Trn2/Trn3 with TorchNeuron (native PyTorch, Neuron SDK 2.34+)
 pip install "trnrand[torchneuron]" --extra-index-url https://pip.repos.neuron.amazonaws.com
 
 # Trn1 / PyTorch-XLA lineage
 pip install "trnrand[neuron]" --extra-index-url https://pip.repos.neuron.amazonaws.com
 ```
 
-`[torchneuron]` pins `torch>=2.14`, `torch-neuronx>=2.14`, and `nki>=0.6`
+`[torchneuron]` pins `torch>=2.14`, `torch-neuronx>=2.14`, and `nki>=0.8.0`
 (torch-neuronx 2.14 requires Python ≥ 3.12). `[neuron]` is the XLA lineage
 (`torch-neuronx>=2.9`, `nki>=0.3.0`). These are only needed on
 Trainium/Inferentia instances. On CPU or GPU, trnrand falls back to
@@ -33,7 +33,7 @@ kernels on whichever one is installed:
 
 | Lineage | Instances | Stack | Kernel dispatch |
 |---|---|---|---|
-| TorchNeuron (native) | Trn2, Trn3 | Neuron SDK 2.33+, Python ≥ 3.12, `torch` 2.14, `torch-neuronx` 2.14.* | Each kernel is a PyTorch custom op (`torch.ops.trnrand.philox4x32`, `threefry4x32`, ...) registered with `torch_neuronx.nki_op`; tensors live on `device="neuron"`. Works in eager mode and inside `torch.compile(backend="neuron")`. |
+| TorchNeuron (native) | Trn2, Trn3 | Neuron SDK 2.34+, Python ≥ 3.12, `torch` 2.14, `torch-neuronx` 2.14.* | Each kernel is a PyTorch custom op (`torch.ops.trnrand.philox4x32`, `threefry4x32`, ...) registered with `torch_neuronx.nki_op`; tensors live on `device="neuron"`. Works in eager mode and inside `torch.compile(backend="neuron")`. |
 | PyTorch/XLA | Trn1 (also Inf2) | `torch-neuronx` 2.9 lineage, `torch_xla` | Unchanged: kernels run on the `torch_xla` device. |
 
 Selection is automatic, on the first kernel launch:
