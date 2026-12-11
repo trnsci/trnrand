@@ -42,7 +42,21 @@ jobs:
           fail_ci_if_error: false
 
   nki-simulator:
+    # One leg per pinned nki release. The 0.7.0 leg (Neuron SDK 2.33) keeps
+    # the job name "nki-simulator", which is the required status check. The
+    # 0.8.0 leg (SDK 2.34) is the trnsci/trnsci#205 compatibility check.
+    # Before the pin, "nki>=0.3.0" floated to the newest wheel on the Neuron
+    # index, which has been 0.8.0 since 2026-11-30.
+    name: ${{ matrix.check }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nki: "0.7.0"
+            check: nki-simulator
+          - nki: "0.8.0"
+            check: nki-simulator (nki 0.8.0)
     # NKI 0.3.0 Stable is on the Neuron pip index as of Neuron SDK 2.29
     # (confirmed 2026-04-14). continue-on-error has been removed — this job
     # is now a hard gate. Threefry simulator tests carry no xfail marks.
@@ -53,10 +67,10 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install nki (Neuron SDK 2.29 / NKI 0.3.0 Stable)
-        run: pip install "nki>=0.3.0" --extra-index-url https://pip.repos.neuron.amazonaws.com
+      - name: Install nki ${{ matrix.nki }}
+        run: pip install "nki==${{ matrix.nki }}" --extra-index-url https://pip.repos.neuron.amazonaws.com
       - run: pip install -e ".[dev]"
-      - run: pytest tests/ -v -m nki_simulator --cov=trnrand --cov-report=xml --cov-append
+      - run: pytest tests/ -v -rs -m nki_simulator --cov=trnrand --cov-report=xml --cov-append
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v5
         with:
